@@ -1,103 +1,171 @@
-# SQL From Design to Queries
+# 🎵 Chinook Music Store — SQL Analysis in Python
 
-## Overview
-This repository provides a practical, step-by-step guide to designing and implementing a relational database using SQL. It walks through the full lifecycle of database development, including conceptual modeling, logical design, physical schema implementation, and query construction.
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)](https://python.org)
+[![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite)](https://sqlite.org)
+[![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?logo=jupyter)](https://jupyter.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 
-The goal is to help beginners understand how relational databases are structured and how SQL is used to store, manage, and retrieve data effectively.
-
----
-
-## What You Will Learn
-- How to design a relational database from a real-world scenario
-- How to create ER (Entity Relationship) models
-- How to convert conceptual models into logical schemas
-- How to implement physical database structures using SQL
-- How to write and execute SQL queries ranging from basic to advanced
-- How to use joins, subqueries, aggregation, and conditional logic
+An end-to-end data analysis project using the **Chinook digital music store database** —
+exploring sales, customers, genres, and artist performance with SQL queries in Python,
+visualised with matplotlib and seaborn.
 
 ---
 
-## Database Scenario
-The project models a simplified academic system that manages:
+## Project Overview
 
-- Students
-- Departments
-- Instructors
-- Courses
-- Semester enrollments
-
-It also resolves many-to-many relationships using junction tables:
-- CoursesTaken
-- SemestersTaken
+The Chinook database models a digital music store (think early iTunes) with real
+relational data across artists, albums, tracks, customers, invoices, and employees.
+This project answers six business questions using multi-table SQL joins, aggregations,
+and time-series analysis — all inside a Jupyter notebook.
 
 ---
 
-## Project Structure
-sql-database-project/
-│
-├── report/ Full project documentation
-├── conceptual_model/ ER diagrams and conceptual design
-├── logical_model/ Relational schema design
-├── physical_model/ Crow’s Foot diagram
-├── database_schema/ SQL CREATE TABLE statements
-├── data/ INSERT statements and dataset
-├── queries/ SQL queries (basic to advanced)
-└── results/ Query output screenshots
+## Business Questions Answered
 
+| # | Question | SQL Techniques Used |
+|---|----------|-------------------|
+| 1 | Which countries generate the most revenue? | `GROUP BY`, `SUM`, `ORDER BY` |
+| 2 | What are the best-selling music genres? | 3-table `JOIN`, `COUNT` |
+| 3 | Who are the top customers by lifetime spend? | `JOIN`, `GROUP BY`, `SUM` |
+| 4 | What does monthly revenue look like over time? | `STRFTIME`, time-series aggregation |
+| 5 | Which artists have the most tracks? | 3-table `JOIN`, `COUNT` |
+| 6 | Which sales rep drives the most revenue? | 3-table `JOIN`, `SUM`, `COUNT DISTINCT` |
 
 ---
 
-## Key Features
+## Database Schema
 
-### Database Design
-- Normalized relational schema
-- Primary and foreign key constraints
-- Proper handling of many-to-many relationships
+```
+Artist ──< Album ──< Track ──< InvoiceLine >── Invoice >── Customer >── Employee
+                        │
+                      Genre
+                    MediaType
+                        │
+                  PlaylistTrack >── Playlist
+```
 
-### SQL Implementation
-- Table creation using DDL (CREATE TABLE)
-- Data insertion using INSERT statements
-- Referential integrity using foreign keys
-
-### Query Techniques
-- SELECT with ORDER BY
-- INNER JOIN across multiple tables
-- LEFT OUTER JOIN comparisons
-- Single-row and multi-row subqueries
-- Aggregation using GROUP BY
-- CASE statements for conditional logic
-- NOT IN and NOT EXISTS filtering
+**11 tables · 3,503 tracks · 412 invoices · 59 customers · 275 artists**
 
 ---
 
-## Example Queries Covered
-- Retrieve full table data ordered by primary key
-- Join students, courses, and instructors
-- Compare INNER JOIN vs LEFT JOIN behavior
-- Identify missing or null values
-- Aggregate instructor workload
-- Filter using subqueries and conditional logic
+## Repo Structure
+
+```
+chinook-sql-analysis/
+├── chinook_analysis.ipynb     # main analysis notebook
+├── requirements.txt
+└── README.md
+```
+
+> The database (`chinook.db`) is downloaded automatically when you run the notebook —
+> no manual setup needed.
 
 ---
 
-## How to Use This Repository
+## Quick Start
 
-1. Create a database in your SQL environment:
-   CREATE DATABASE Student;
-   USE Student;
-2. Run the schema file:
-   database_schema/schema.sql
-3. Insert sample data:
-   data/insert_data.sql
-4. Run queries from:
-   queries/
-5. View results in:
-   results/
+```bash
+git clone https://github.com/YOUR_GITHUB_USERNAME/chinook-sql-analysis
+cd chinook-sql-analysis
+pip install -r requirements.txt
+jupyter notebook chinook_analysis.ipynb
+```
 
-## Purpose
-This project is intended as a learning resource for beginners who want to understand how relational databases are designed and implemented in practice using SQL. It demonstrates how theoretical design concepts translate into real database systems.
+Then **Run All** cells. The notebook will:
+1. Download `Chinook_Sqlite.sqlite` from GitHub automatically
+2. Connect via Python's built-in `sqlite3`
+3. Run all six SQL queries and display results as DataFrames
+4. Generate charts for each analysis
 
-## Summary
-This guide demonstrates the complete workflow of relational database development. It begins with conceptual modeling, progresses through logical and physical design, and ends with SQL implementation and data querying.
+---
 
-By following this structure, beginners can understand how real-world database systems are built and how SQL is used to manage structured data efficiently.
+## Sample Queries
+
+```sql
+-- Top countries by revenue
+SELECT
+    BillingCountry       AS Country,
+    COUNT(InvoiceId)     AS Invoices,
+    ROUND(SUM(Total), 2) AS Revenue
+FROM Invoice
+GROUP BY BillingCountry
+ORDER BY Revenue DESC
+LIMIT 10;
+
+-- Best-selling genres
+SELECT
+    g.Name                  AS Genre,
+    COUNT(il.InvoiceLineId) AS UnitsSold
+FROM InvoiceLine il
+JOIN Track t ON t.TrackId = il.TrackId
+JOIN Genre g ON g.GenreId = t.GenreId
+GROUP BY g.Name
+ORDER BY UnitsSold DESC
+LIMIT 10;
+
+-- Sales rep performance
+SELECT
+    e.FirstName || ' ' || e.LastName AS SalesRep,
+    COUNT(DISTINCT c.CustomerId)     AS Customers,
+    ROUND(SUM(i.Total), 2)           AS TotalRevenue
+FROM Employee e
+JOIN Customer c ON c.SupportRepId = e.EmployeeId
+JOIN Invoice  i ON i.CustomerId   = c.CustomerId
+GROUP BY e.EmployeeId
+ORDER BY TotalRevenue DESC;
+```
+
+---
+
+## Key Findings
+
+- **USA dominates revenue** — nearly double the next closest country (Canada)
+- **Rock is the top genre** by a significant margin, followed by Latin and Metal
+- The top 3 customers account for a disproportionate share of total revenue
+- **Revenue is cyclical** with no strong long-term growth trend over the period
+- **Iron Maiden** has the deepest catalog with the most tracks in the database
+- Sales rep revenue is distributed fairly evenly across all three reps
+
+---
+
+## Tech Stack
+
+| Tool | Purpose |
+|------|---------|
+| `sqlite3` | Built-in Python SQLite connector |
+| `pandas` | Read SQL results into DataFrames |
+| `matplotlib` | Base charting |
+| `seaborn` | Styled bar charts and distributions |
+| `Jupyter` | Interactive notebook environment |
+
+---
+
+## Requirements
+
+```
+pandas
+matplotlib
+seaborn
+jupyter
+```
+
+Install with:
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## Data Source
+
+**Chinook Database** by Luis Rocha
+- GitHub: [github.com/lerocha/chinook-database](https://github.com/lerocha/chinook-database)
+- License: MIT
+- A sample database representing a digital media store, including tables for artists,
+  albums, media tracks, invoices, and customers.
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE) for details.
