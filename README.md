@@ -1,9 +1,6 @@
-# 🎵 Chinook Music Store — SQL Analysis in Python
+# 🎵 Chinook Music Store - SQL Analysis in Python
 
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)](https://python.org)
-[![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite)](https://sqlite.org)
-[![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?logo=jupyter)](https://jupyter.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
+
 
 An end-to-end data analysis project using the **Chinook digital music store database** —
 exploring sales, customers, genres, and artist performance with SQL queries in Python,
