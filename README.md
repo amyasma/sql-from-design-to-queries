@@ -1,4 +1,4 @@
-# 🎵 Chinook Music Store - SQL Analysis in Python
+# Chinook Music Store - An SQL Analysis in Python
 
 
 
